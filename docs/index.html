@@ -19,7 +19,7 @@
       <nav>
         <a href="#que-es">Qué es</a>
         <a href="#juegos">Juegos</a>
-        <a href="#versiones">Versiones</a>
+        <a href="#versiones">Descargar</a>
         <a href="privacidad.html">Privacidad</a>
       </nav>
     </div>
@@ -98,13 +98,10 @@
 
     <section id="versiones" class="franja">
       <div class="contenedor">
-        <h2 id="descargar">Descargar y versiones</h2>
+        <h2 id="descargar">Descargar</h2>
         <p class="intro">Por ahora el juego está disponible para Android. Descargá el archivo, abrilo en tu teléfono y aceptá instalar. Cuando hay una versión nueva, el mismo juego te avisa.</p>
-        <div class="botones" style="margin-bottom:22px">
-          <a class="boton" id="boton-ultima" href="https://github.com/oevillajip-lab/ovejita-actualizaciones/releases/latest">⬇ Descargar la última versión</a>
-        </div>
-        <ul class="lista-versiones" id="versiones-lista">
-          <li>Cargando versiones…</li>
+        <ul class="lista-versiones" id="version-actual">
+          <li>Buscando la última versión…</li>
         </ul>
       </div>
     </section>
@@ -129,35 +126,34 @@
   </footer>
 
   <script>
-    // Versiones publicadas (se leen de GitHub; no hace falta actualizar la página).
+    // Solo la última versión publicada (las de prueba no se muestran).
     (async () => {
-      const lista = document.getElementById('versiones-lista');
+      const caja = document.getElementById('version-actual');
       try {
-        const r = await fetch('https://api.github.com/repos/oevillajip-lab/ovejita-actualizaciones/releases?per_page=8');
+        const r = await fetch('https://api.github.com/repos/oevillajip-lab/ovejita-actualizaciones/releases/latest');
         if (!r.ok) throw new Error(r.status);
-        const datos = await r.json();
-        if (!datos.length) { lista.innerHTML = '<li>Todavía no hay versiones publicadas.</li>'; return; }
-        lista.innerHTML = '';
-        for (const v of datos) {
-          const apk = (v.assets || []).find(a => a.name.endsWith('.apk'));
-          const li = document.createElement('li');
-          const nombre = document.createElement('span');
-          nombre.className = 'nombre';
-          nombre.textContent = (v.name || v.tag_name).replace(' · prueba', '');
-          const fecha = document.createElement('span');
-          fecha.className = 'fecha';
-          fecha.textContent = new Date(v.published_at).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
-          li.append(nombre, fecha);
-          if (apk) {
-            const a = document.createElement('a');
-            a.href = apk.browser_download_url;
-            a.textContent = 'Descargar';
-            li.append(a);
-          }
-          lista.append(li);
+        const v = await r.json();
+        const apk = (v.assets || []).find(a => a.name.endsWith('.apk'));
+        const fecha = new Date(v.published_at).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+        caja.innerHTML = '';
+        const li = document.createElement('li');
+        const nombre = document.createElement('span');
+        nombre.className = 'nombre';
+        nombre.textContent = (v.name || v.tag_name).replace(' · prueba', '');
+        const f = document.createElement('span');
+        f.className = 'fecha';
+        f.textContent = 'Publicada el ' + fecha;
+        li.append(nombre, f);
+        if (apk) {
+          const a = document.createElement('a');
+          a.className = 'boton';
+          a.href = apk.browser_download_url;
+          a.textContent = '⬇ Descargar';
+          li.append(a);
         }
+        caja.append(li);
       } catch (e) {
-        lista.innerHTML = '<li>No se pudieron cargar las versiones. <a href="https://github.com/oevillajip-lab/ovejita-actualizaciones/releases">Verlas en GitHub</a></li>';
+        caja.innerHTML = '<li>Todavía no hay una versión publicada. Volvé pronto.</li>';
       }
     })();
   </script>

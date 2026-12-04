@@ -26,7 +26,7 @@
     <div class="contenedor">
       <article class="hoja">
         <h1>Política de Privacidad</h1>
-        <p class="actualizado">Última actualización: 29 de noviembre de 2026</p>
+        <p class="actualizado" id="actualizado">Última actualización: 29 de noviembre de 2026</p>
 
         <p>Esta política explica qué datos usa la aplicación <strong>Ovi: aventura bíblica</strong> (en adelante, "el juego"), para qué los usa y qué derechos tenés. El juego está pensado para chicos y familias, por eso pedimos lo mínimo indispensable.</p>
 
@@ -78,5 +78,18 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    // La fecha es la del último cambio de esta página (sale sola de GitHub).
+    (async () => {
+      try {
+        const r = await fetch('https://api.github.com/repos/oevillajip-lab/ovejita-actualizaciones/commits?path=docs/privacidad.html&per_page=1');
+        if (!r.ok) return;
+        const [c] = await r.json();
+        const fecha = new Date(c.commit.committer.date).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('actualizado').textContent = 'Última actualización: ' + fecha;
+      } catch (e) { /* Sin conexión: queda la fecha escrita. */ }
+    })();
+  </script>
 </body>
 </html>

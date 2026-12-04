@@ -48,7 +48,7 @@
         <h2>¿De qué se trata?</h2>
         <p class="intro">Elegís tu ovejita o tu carnerito, le ponés nombre y la acompañás por un mapa que recorre toda la Biblia, del Génesis al Apocalipsis. En cada parada hay una historia y juegos, y lo que ganás sirve para cuidar y vestir a tu ovejita. Además podés leer la Biblia, jugar con tus amigos y armar un rebaño con tu iglesia o tu familia.</p>
         <div class="tarjetas">
-          <div class="tarjeta"><div class="emoji c1">🗺️</div><h3>Modo aventura</h3><p>17 zonas en el orden de la Biblia, con paradas, historias, juegos y un desafío final en cada una.</p></div>
+          <div class="tarjeta"><div class="emoji c1">🗺️</div><h3>Modo aventura</h3><p><span data-valor="zonas">17</span> zonas en el orden de la Biblia, con paradas, historias, juegos y un desafío final en cada una.</p></div>
           <div class="tarjeta"><div class="emoji c2">❓</div><h3>Trivia y ruleta</h3><p>Preguntas variadas (opciones, verdadero o falso, completar el versículo, ¿quién lo dijo?) adaptadas a cada edad.</p></div>
           <div class="tarjeta"><div class="emoji c3">📖</div><h3>Biblia</h3><p>Lecturas cortas que encienden lámparas, planes de lectura, buscador y modo estudio. Para los más chicos, historias narradas con dibujos.</p></div>
           <div class="tarjeta"><div class="emoji c4">🐑</div><h3>Tu ovejita</h3><p>Dale de comer, mirá sus caras y gestos, y vestila con accesorios del armario y la tienda.</p></div>
@@ -79,7 +79,7 @@
     <section>
       <div class="contenedor">
         <h2>Un mundo para recorrer</h2>
-        <p class="intro">Cada zona tiene su propio mapa dibujado, y hay 79 historias narradas para mirar y escuchar.</p>
+        <p class="intro">Cada zona tiene su propio mapa dibujado, y hay <span data-valor="historias">79</span> historias narradas para mirar y escuchar.</p>
         <div class="galeria">
           <figure><img src="img/zona-01-eden.webp" alt="El jardín del Edén" loading="lazy"><figcaption>El Edén</figcaption></figure>
           <figure><img src="img/zona-05-sinai.webp" alt="El mar Rojo y el Sinaí" loading="lazy"><figcaption>El Sinaí</figcaption></figure>
@@ -130,10 +130,10 @@
           <div class="bloque">
             <h3>📖 Biblia y lectura</h3>
             <ul>
-              <li>Lecturas cortas de unos 30 segundos que dan lámparas (hasta 5 por día).</li>
+              <li>Lecturas cortas de unos <span data-valor="lectura_segundos">30</span> segundos que dan lámparas (hasta <span data-valor="lecturas_por_dia">5</span> por día).</li>
               <li>Lo leído queda marcado y cuenta para tu progreso.</li>
               <li>Planes de lectura, buscador y modo estudio.</li>
-              <li>79 historias narradas con voz, y un álbum para completar.</li>
+              <li><span data-valor="historias">79</span> historias narradas con voz, y un álbum para completar.</li>
               <li>La ovejita lee en voz alta: se elige la voz y la velocidad.</li>
             </ul>
           </div>
@@ -214,6 +214,28 @@
   </footer>
 
   <script>
+    // Los números del juego salen del servidor (función web_valores): si
+    // cambian en el juego, cambian acá solos. Sin conexión quedan los de la
+    // página. La clave es la pública del juego (no es un secreto).
+    (async () => {
+      try {
+        const r = await fetch('https://vpsalqovbrxzeubajsid.supabase.co/rest/v1/rpc/web_valores', {
+          method: 'POST',
+          headers: {
+            'apikey': 'sb_publishable_HkpyYHviFAaZ5H8aO-tebw_L_I0Bhcy',
+            'Content-Type': 'application/json',
+          },
+          body: '{}',
+        });
+        if (!r.ok) return;
+        const v = await r.json();
+        document.querySelectorAll('[data-valor]').forEach((el) => {
+          const x = v[el.dataset.valor];
+          if (x !== null && x !== undefined) el.textContent = Number.isInteger(x) ? x.toLocaleString('es') : x;
+        });
+      } catch (e) { /* Sin conexión: quedan los números de la página. */ }
+    })();
+
     // Solo la última versión publicada (las de prueba no se muestran).
     (async () => {
       const caja = document.getElementById('version-actual');
